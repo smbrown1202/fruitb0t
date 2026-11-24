@@ -1,0 +1,5 @@
+/Users/scott/Source/fruitb0t/obj/Debug/net9.0/fruitb0t.csproj.AssemblyReference.cache
+/Users/scott/Source/fruitb0t/obj/Debug/net9.0/fruitb0t.GeneratedMSBuildEditorConfig.editorconfig
+/Users/scott/Source/fruitb0t/obj/Debug/net9.0/fruitb0t.AssemblyInfoInputs.cache
+/Users/scott/Source/fruitb0t/obj/Debug/net9.0/fruitb0t.AssemblyInfo.cs
+/Users/scott/Source/fruitb0t/obj/Debug/net9.0/fruitb0t.csproj.CoreCompileInputs.cache
