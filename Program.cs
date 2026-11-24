@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Microsoft.Extensions.Configuration;
 
 namespace fruitb0t
@@ -10,26 +11,38 @@ namespace fruitb0t
             .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
             .Build();
         
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             Console.WriteLine($"client_id: {_config["client_id"]}");
             Console.WriteLine($"AuthUrl: {_config["AuthUrl"]}");
 
-            var authToken = GetAuthToken();
+            var authToken = await GetAuthToken();
+            Console.WriteLine($"Auth token response: {authToken}");
         }
 
         private static async Task<string> GetAuthToken()
         {
+            var stringResponse = string.Empty;
             using var client = new HttpClient();
-            var content = new FormUrlEncodedContent([
-                new KeyValuePair<string, string>("client_id", _config["client_id"]),
-                new KeyValuePair<string, string>("client_secret", _config["client_secret"]),
-                new KeyValuePair<string, string>("grant_type", "client_credentials")
-            ]);
-            
-            var response = await client.PostAsync(_config["AuthUrl"], content);
-            response.EnsureSuccessStatusCode();
-            var stringResponse = await response.Content.ReadAsStringAsync();
+            var content = new Dictionary<string, string>
+            {
+                { "client_id", _config["client_id"] },
+                { "client_secret", _config["client_secret"] },
+                { "grant_type", "client_credentials"}
+            };
+
+            try
+            {
+                var response = await client.PostAsync(_config["AuthUrl"], new FormUrlEncodedContent(content));
+                response.EnsureSuccessStatusCode();
+                stringResponse = await response.Content.ReadAsStringAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                throw;
+            }
+
             return stringResponse;
         }
     }
