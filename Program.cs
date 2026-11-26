@@ -1,5 +1,5 @@
-using System.Net.Http.Headers;
 using Microsoft.Extensions.Configuration;
+using fruitb0t.Authentication;
 
 namespace fruitb0t
 {
@@ -10,40 +10,18 @@ namespace fruitb0t
             .AddUserSecrets<Program>()
             .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
             .Build();
+        private static AuthTokenProvider _tokenProvider = new  AuthTokenProvider();
         
         public static async Task Main(string[] args)
         {
             Console.WriteLine($"client_id: {_config["client_id"]}");
             Console.WriteLine($"AuthUrl: {_config["AuthUrl"]}");
 
-            var authToken = await GetAuthToken();
+            var authToken = await _tokenProvider.GetAuthToken(_config["client_id"], _config["client_secret"]);
             Console.WriteLine($"Auth token response: {authToken}");
-        }
-
-        private static async Task<string> GetAuthToken()
-        {
-            var stringResponse = string.Empty;
-            using var client = new HttpClient();
-            var content = new Dictionary<string, string>
-            {
-                { "client_id", _config["client_id"] },
-                { "client_secret", _config["client_secret"] },
-                { "grant_type", "client_credentials"}
-            };
-
-            try
-            {
-                var response = await client.PostAsync(_config["AuthUrl"], new FormUrlEncodedContent(content));
-                response.EnsureSuccessStatusCode();
-                stringResponse = await response.Content.ReadAsStringAsync();
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                throw;
-            }
-
-            return stringResponse;
+            
+            Console.WriteLine("Press any key to exit fruitb0t");
+            Console.ReadLine();
         }
     }
 }
