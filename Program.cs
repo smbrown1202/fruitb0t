@@ -1,27 +1,25 @@
-using Microsoft.Extensions.Configuration;
 using fruitb0t.Authentication;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
-namespace fruitb0t
+namespace fruitb0t;
+public class Program
 {
-    public class Program
+    public static async Task Main(string[] args)
     {
-        private static readonly IConfigurationRoot _config = new ConfigurationBuilder()
-            .SetBasePath(AppContext.BaseDirectory)
-            .AddUserSecrets<Program>()
-            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
-            .Build();
-        private static AuthTokenProvider _tokenProvider = new  AuthTokenProvider();
-        
-        public static async Task Main(string[] args)
-        {
-            Console.WriteLine($"client_id: {_config["client_id"]}");
-            Console.WriteLine($"AuthUrl: {_config["AuthUrl"]}");
+        //create ApplicationBuilder obj to manage config/services/runtime
+        var builder = Host.CreateApplicationBuilder();
 
-            var authToken = await _tokenProvider.GetAuthToken(_config["client_id"], _config["client_secret"]);
-            Console.WriteLine($"Auth token response: {authToken}");
-            
-            Console.WriteLine("Press any key to exit fruitb0t");
-            Console.ReadLine();
-        }
+        builder.Configuration
+        .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+        .AddUserSecrets<Program>();
+
+        builder.Services
+            .AddSingleton<IAuthTokenProvider, AuthTokenProvider>()
+            .AddHostedService<Fruitb0t>();
+
+        // do i need to handle shutdown?
+        
     }
 }

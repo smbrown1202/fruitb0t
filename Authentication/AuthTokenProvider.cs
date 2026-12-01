@@ -29,5 +29,4 @@ public class AuthTokenProvider : IAuthTokenProvider
 
         return stringResponse;
     }
-
 }
