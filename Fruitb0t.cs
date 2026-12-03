@@ -1,15 +1,14 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using fruitb0t.Authentication;
 
 namespace fruitb0t;
 
-public sealed class Fruitb0t(IConfiguration configuration, IAuthTokenProvider tokenProvider, ILogger logger) : BackgroundService
+public sealed class Fruitb0t(
+    IConfiguration configuration, 
+    IAuthTokenProvider tokenProvider) : BackgroundService
 {
-    private readonly IAuthTokenProvider _tokenProvider = tokenProvider;
     private readonly IConfiguration _configuration = configuration;
-    private readonly ILogger _logger = logger;
 
     protected override async Task ExecuteAsync(CancellationToken cancellationToken)
     {
@@ -23,11 +22,8 @@ public sealed class Fruitb0t(IConfiguration configuration, IAuthTokenProvider to
 
         try
         {
-            var token = await _tokenProvider.GetAuthToken(
-                clientId,
-                clientSecret);
-
-            _logger.LogInformation("Bot authenticated successfully.");
+            var token = await tokenProvider.GetAuthToken(clientId, clientSecret);
+            Console.WriteLine("Bot authenticated successfully.");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -35,14 +31,15 @@ public sealed class Fruitb0t(IConfiguration configuration, IAuthTokenProvider to
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Bot failed to start.");
+            Console.WriteLine($"{exception}: Bot failed to start.");
             throw;
         }
 
         // Replace this loop with Twitch connection/event handling.
         while (!cancellationToken.IsCancellationRequested)
         {
-            await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
+            Console.WriteLine($"Worker running at: {DateTimeOffset.Now}");
+            await Task.Delay(5000, cancellationToken);
         }
     }
 }
