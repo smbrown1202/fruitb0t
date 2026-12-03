@@ -11,6 +11,8 @@ public class Program
         //create ApplicationBuilder obj to manage config/services/runtime
         var builder = Host.CreateApplicationBuilder();
 
+        // TODO: implement IHttpClientFactory
+        
         builder.Configuration
         .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
         .AddUserSecrets<Program>();
@@ -19,7 +21,7 @@ public class Program
             .AddSingleton<IAuthTokenProvider, AuthTokenProvider>()
             .AddHostedService<Fruitb0t>();
 
-        // do i need to handle shutdown?
-        
+        var host = builder.Build();
+        await host.RunAsync();
     }
 }
