@@ -6,7 +6,8 @@ namespace fruitb0t;
 
 public sealed class Fruitb0t(
     IConfiguration configuration, 
-    IAuthTokenProvider tokenProvider) : BackgroundService
+    IAuthTokenProvider tokenProvider,
+    IChatHandler chatHandler) : BackgroundService
 {
     private readonly IConfiguration _configuration = configuration;
 

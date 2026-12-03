@@ -19,6 +19,7 @@ public class Program
 
         builder.Services
             .AddSingleton<IAuthTokenProvider, AuthTokenProvider>()
+            .AddSingleton<IChatHandler, ChatHandler>()
             .AddHostedService<Fruitb0t>();
 
         var host = builder.Build();
